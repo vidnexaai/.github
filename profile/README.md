@@ -37,6 +37,13 @@ VidNexa AI focuses on workflows that can help businesses:
 - improve customer support workflows
 - create clearer handoffs between AI and humans
 
+## Public demo blueprints
+
+- [Lead-to-Sale Automation Demo](https://github.com/vidnexaai/.github/tree/main/demos/lead-to-sale)
+- [AI Automation Examples](https://github.com/vidnexaai/.github/tree/main/demos/ai-automation-examples)
+
+These are public-safe technical examples only. They do not contain client data, production credentials, or private infrastructure.
+
 ## Explore VidNexa AI
 
 🌐 **Website:** https://www.vidnexaai.in
