@@ -1,0 +1,78 @@
+{
+  "name": "VidNexa AI - Lead to Sale Demo",
+  "version": "1.0.0",
+  "mode": "PUBLIC_SAFE_DEMO",
+  "description": "Illustrative lead-to-sale workflow. No production credentials or client data.",
+  "trigger": {
+    "type": "lead_submitted",
+    "source": [
+      "website",
+      "social",
+      "form"
+    ]
+  },
+  "steps": [
+    {
+      "id": "validate_lead",
+      "action": "validate required fields",
+      "output": "validated_lead"
+    },
+    {
+      "id": "deduplicate",
+      "action": "check CRM/contact memory for duplicate identity",
+      "output": "dedupe_result"
+    },
+    {
+      "id": "capture_context",
+      "action": "capture business, city, niche and enquiry intent",
+      "output": "lead_context"
+    },
+    {
+      "id": "qualify",
+      "action": "apply business-specific qualification rules",
+      "output": "qualification"
+    },
+    {
+      "id": "solution_select",
+      "action": "select up to 3 relevant automation solutions",
+      "output": "recommended_solutions"
+    },
+    {
+      "id": "consent_check",
+      "action": "verify follow-up consent and do-not-contact rules",
+      "output": "followup_eligibility"
+    },
+    {
+      "id": "quote_draft",
+      "action": "prepare separated cost-head quotation draft",
+      "output": "internal_quote_draft"
+    },
+    {
+      "id": "human_gate",
+      "action": "require approval before sensitive or paid recurring actions",
+      "output": "approved_next_action"
+    },
+    {
+      "id": "delivery_track",
+      "action": "track delivery, revision and monitoring state",
+      "output": "status"
+    }
+  ],
+  "pricing_policy": {
+    "separate": [
+      "VidNexa one-time implementation",
+      "third-party platform subscription",
+      "hosting/server",
+      "usage-based AI/API/WhatsApp/email",
+      "VidNexa maintenance/support"
+    ],
+    "unverified_recurring_costs": "DO_NOT_INVENT",
+    "recurring_tool_activation": "CLIENT_APPROVAL_REQUIRED"
+  },
+  "safety": {
+    "production_credentials_embedded": false,
+    "client_data_embedded": false,
+    "paid_actions_enabled": false,
+    "external_writes_enabled": false
+  }
+}
