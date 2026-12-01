@@ -48,3 +48,13 @@ Delivery / Monitoring
 ## Built by VidNexa AI
 
 🌐 https://www.vidnexaai.in
+
+
+## Demo files
+
+- [Workflow sample](./workflow.sample.json)
+- [Synthetic lead data](./sample-data/lead.json)
+- [Architecture diagram](./architecture.md)
+- [QA checklist](./QA-CHECKLIST.md)
+
+These files are intentionally public-safe. They contain no client credentials, private data, or production secrets.
