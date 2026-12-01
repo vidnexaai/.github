@@ -1,35 +1,27 @@
 # AI Automation Examples
 
-Public-safe examples of business automation patterns VidNexa AI can design.
+Public-safe technical examples from VidNexa AI.
 
-## Examples
+## Included examples
 
-### CRM follow-up automation
-Capture an enquiry, update CRM, check consent, prepare the next action, and prevent duplicate follow-ups.
+### AI Customer Support
+A channel-aware support workflow that uses context, intent routing, escalation, CRM logging, and consent-aware follow-up.
 
-### AI customer support
-Route common questions to AI while keeping escalation paths for sensitive, complex, or human-required requests.
+- [Customer Support Workflow](./customer-support.workflow.json)
 
-### Appointment & reminder automation
-Create reminder workflows around confirmed bookings while respecting channel preferences.
+### CRM Follow-up
+A duplicate-safe, consent-aware follow-up workflow that uses customer context and timing rules.
 
-### Lead qualification
-Use business-specific rules to prioritize leads without making unsupported claims or inventing customer information.
+- [CRM Follow-up Workflow](./crm-followup.workflow.json)
 
-### Existing-stack integration
-Keep tools that already work and connect missing steps between CRM, forms, email, messaging, dashboards, and internal operations.
+## Core principles
 
-### Reporting automation
-Turn operational events into structured summaries and owner-facing status reports.
-
-## Public-demo policy
-
-These examples intentionally exclude:
-- production credentials
-- private customer data
-- internal infrastructure secrets
-- payment secrets
-- private API keys
-- confidential client workflows
+- Keep systems that already work.
+- Integrate before replacing.
+- Avoid repeated questions.
+- Do not hard-sell when the client is already satisfied.
+- Require consent and do-not-contact checks for follow-up.
+- Keep sensitive actions behind human or explicit approval gates.
+- Never embed production credentials or client data in public examples.
 
 🌐 https://www.vidnexaai.in
