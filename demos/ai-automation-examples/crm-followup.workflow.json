@@ -1,0 +1,44 @@
+{
+  "name": "VidNexa AI - CRM Follow-up Demo",
+  "version": "1.0.0",
+  "mode": "PUBLIC_SAFE_DEMO",
+  "trigger": {
+    "type": "lead_or_customer_state_changed"
+  },
+  "steps": [
+    {
+      "id": "identity",
+      "action": "match contact and prevent duplicate records"
+    },
+    {
+      "id": "context",
+      "action": "read current stage, last interaction and requested service"
+    },
+    {
+      "id": "consent",
+      "action": "check consent, do-not-contact and preferred channel"
+    },
+    {
+      "id": "eligibility",
+      "action": "apply follow-up timing and channel rules"
+    },
+    {
+      "id": "draft",
+      "action": "prepare contextual follow-up draft"
+    },
+    {
+      "id": "review",
+      "action": "send only if configured approval and eligibility rules pass"
+    },
+    {
+      "id": "log",
+      "action": "record outcome and next eligible follow-up time"
+    }
+  ],
+  "safety": {
+    "mass_spam_enabled": false,
+    "consent_required": true,
+    "duplicate_send_guard": true,
+    "synthetic_demo_only": true
+  }
+}
