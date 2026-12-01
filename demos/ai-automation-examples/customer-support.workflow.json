@@ -1,0 +1,58 @@
+{
+  "name": "VidNexa AI - Customer Support Demo",
+  "version": "1.0.0",
+  "mode": "PUBLIC_SAFE_DEMO",
+  "trigger": {
+    "type": "customer_message",
+    "channels": [
+      "website",
+      "instagram",
+      "messenger",
+      "telegram",
+      "email"
+    ]
+  },
+  "steps": [
+    {
+      "id": "normalize",
+      "action": "normalize incoming message and channel metadata"
+    },
+    {
+      "id": "memory_lookup",
+      "action": "retrieve non-sensitive customer context when available"
+    },
+    {
+      "id": "intent",
+      "action": "classify intent and urgency"
+    },
+    {
+      "id": "answer_or_route",
+      "action": "answer supported requests or route to specialist/human"
+    },
+    {
+      "id": "safety_gate",
+      "action": "block credential, payment-secret, legal-risk or security-sensitive handling from unsafe automation"
+    },
+    {
+      "id": "crm_log",
+      "action": "store permitted conversation outcome and follow-up context"
+    },
+    {
+      "id": "followup_guard",
+      "action": "queue follow-up only with consent and channel eligibility"
+    }
+  ],
+  "conversation_policy": {
+    "repeat_questions": false,
+    "existing_system_respect": true,
+    "max_followup_questions_at_once": 1,
+    "hard_sell": false,
+    "integrate_before_replace": true
+  },
+  "safety": {
+    "credentials_embedded": false,
+    "client_data_embedded": false,
+    "automatic_payment_actions": false,
+    "sensitive_escalation_required": true
+  }
+}
