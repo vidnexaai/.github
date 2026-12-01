@@ -1,0 +1,16 @@
+{
+  "lead_id": "demo_lead_001",
+  "source": "website",
+  "name": "Aarav Sharma",
+  "business_name": "Sample Dental Studio",
+  "city": "Ahmedabad",
+  "niche": "Dental Clinic",
+  "enquiry": "Need faster response and follow-up for website and WhatsApp enquiries",
+  "existing_stack": [
+    "Website",
+    "WhatsApp",
+    "Spreadsheet"
+  ],
+  "consent_to_follow_up": true,
+  "note": "Synthetic demo data only."
+}
