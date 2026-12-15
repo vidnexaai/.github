@@ -539,6 +539,85 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-finance-stripe",
+        "name": "Stripe Balance",
+        "type": "n8n-nodes-base.stripeTool",
+        "typeVersion": 1,
+        "position": [
+          220,
+          680
+        ],
+        "parameters": {
+          "resource": "balance",
+          "operation": "get"
+        },
+        "notes": "Read-only Stripe balance/status tool. Charges/refunds are not enabled here."
+      },
+      {
+        "id": "vnx-tool-finance-supabase",
+        "name": "Supabase Payment Records",
+        "type": "n8n-nodes-base.supabaseTool",
+        "typeVersion": 1,
+        "position": [
+          420,
+          760
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "getAll",
+          "authentication": "secretKey",
+          "tableId": "={{ $fromAI('table', 'Existing Supabase table relevant to this task; do not invent unavailable tables') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filterType": "none"
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-finance-gmail",
+        "name": "Gmail Invoice / Quote",
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.2,
+        "position": [
+          620,
+          760
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "send",
+          "authentication": "oAuth2",
+          "sendTo": "={{ $fromAI('recipient', 'Verified recipient business email; never invent an address') }}",
+          "subject": "={{ $fromAI('subject', 'Email subject') }}",
+          "emailType": "text",
+          "message": "={{ $fromAI('message', 'Email body; concise and professional') }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-finance-telegram",
+        "name": "Telegram Payment Alert",
+        "type": "n8n-nodes-base.telegramTool",
+        "typeVersion": 1.2,
+        "position": [
+          820,
+          680
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "={{ $fromAI('chatId', 'Approved Telegram chat ID or channel username') }}",
+          "text": "={{ $fromAI('text', 'Telegram message text') }}",
+          "replyMarkup": "none",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -559,6 +638,50 @@
             {
               "node": "Finance Payments Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Stripe Balance": {
+        "ai_tool": [
+          [
+            {
+              "node": "Finance Payments Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase Payment Records": {
+        "ai_tool": [
+          [
+            {
+              "node": "Finance Payments Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gmail Invoice / Quote": {
+        "ai_tool": [
+          [
+            {
+              "node": "Finance Payments Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Payment Alert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Finance Payments Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -640,6 +763,110 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-voice-drive",
+        "name": "Google Drive Media",
+        "type": "n8n-nodes-base.googleDriveTool",
+        "typeVersion": 3,
+        "position": [
+          220,
+          680
+        ],
+        "parameters": {
+          "resource": "fileFolder",
+          "operation": "search",
+          "authentication": "oAuth2",
+          "searchMethod": "name",
+          "queryString": "={{ $fromAI('query', 'File or folder name to find in Google Drive') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filter": {
+            "driveId": {
+              "__rl": true,
+              "mode": "list",
+              "value": "My Drive"
+            },
+            "folderId": {
+              "__rl": true,
+              "mode": "list",
+              "value": "root",
+              "cachedResultName": "/ (Root folder)"
+            },
+            "whatToSearch": "all",
+            "includeTrashed": false
+          },
+          "options": {
+            "fields": [
+              "id",
+              "name",
+              "mimeType",
+              "webViewLink"
+            ]
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-voice-youtube",
+        "name": "YouTube Verify",
+        "type": "n8n-nodes-base.youTubeTool",
+        "typeVersion": 1,
+        "position": [
+          420,
+          760
+        ],
+        "parameters": {
+          "resource": "video",
+          "operation": "getAll",
+          "returnAll": false,
+          "limit": 10,
+          "filters": {}
+        },
+        "notes": "Read-only YouTube tool for media verification. Publishing stays gated until explicit authorization."
+      },
+      {
+        "id": "vnx-tool-voice-provider",
+        "name": "Voice / Avatar Provider",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          620,
+          760
+        ],
+        "parameters": {
+          "method": "={{ $fromAI('method', 'HTTP method for the requested API call') }}",
+          "url": "={{ $fromAI('url', 'Approved voice/avatar/media provider API endpoint') }}",
+          "authentication": "none",
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all",
+          "options": {
+            "timeout": 10000
+          }
+        },
+        "notes": "Generic API fallback only because no native node is available here. Approved voice/avatar/media provider API endpoint"
+      },
+      {
+        "id": "vnx-tool-voice-telegram",
+        "name": "Telegram Media Alert",
+        "type": "n8n-nodes-base.telegramTool",
+        "typeVersion": 1.2,
+        "position": [
+          820,
+          680
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "={{ $fromAI('chatId', 'Approved Telegram chat ID or channel username') }}",
+          "text": "={{ $fromAI('text', 'Telegram message text') }}",
+          "replyMarkup": "none",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -660,6 +887,50 @@
             {
               "node": "Voice Media Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Drive Media": {
+        "ai_tool": [
+          [
+            {
+              "node": "Voice Media Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "YouTube Verify": {
+        "ai_tool": [
+          [
+            {
+              "node": "Voice Media Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Voice / Avatar Provider": {
+        "ai_tool": [
+          [
+            {
+              "node": "Voice Media Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Media Alert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Voice Media Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -741,6 +1012,112 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-seo-wordpress",
+        "name": "WordPress Pages",
+        "type": "n8n-nodes-base.wordpressTool",
+        "typeVersion": 1,
+        "position": [
+          220,
+          680
+        ],
+        "parameters": {
+          "resource": "page",
+          "operation": "getAll",
+          "authType": "basicAuth",
+          "returnAll": false,
+          "limit": 10,
+          "options": {
+            "status": "publish"
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-seo-website",
+        "name": "Website / Sitemap Check",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          420,
+          760
+        ],
+        "parameters": {
+          "method": "={{ $fromAI('method', 'HTTP method for the requested API call') }}",
+          "url": "={{ $fromAI('url', 'Public website, sitemap, robots.txt or indexing-check endpoint') }}",
+          "authentication": "none",
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all",
+          "options": {
+            "timeout": 10000
+          }
+        },
+        "notes": "Generic API fallback only because no native node is available here. Public website, sitemap, robots.txt or indexing-check endpoint"
+      },
+      {
+        "id": "vnx-tool-seo-supabase",
+        "name": "Supabase SEO Status",
+        "type": "n8n-nodes-base.supabaseTool",
+        "typeVersion": 1,
+        "position": [
+          620,
+          760
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "getAll",
+          "authentication": "secretKey",
+          "tableId": "={{ $fromAI('table', 'Existing Supabase table relevant to this task; do not invent unavailable tables') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filterType": "none"
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-seo-drive",
+        "name": "Google Drive Assets",
+        "type": "n8n-nodes-base.googleDriveTool",
+        "typeVersion": 3,
+        "position": [
+          820,
+          680
+        ],
+        "parameters": {
+          "resource": "fileFolder",
+          "operation": "search",
+          "authentication": "oAuth2",
+          "searchMethod": "name",
+          "queryString": "={{ $fromAI('query', 'File or folder name to find in Google Drive') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filter": {
+            "driveId": {
+              "__rl": true,
+              "mode": "list",
+              "value": "My Drive"
+            },
+            "folderId": {
+              "__rl": true,
+              "mode": "list",
+              "value": "root",
+              "cachedResultName": "/ (Root folder)"
+            },
+            "whatToSearch": "all",
+            "includeTrashed": false
+          },
+          "options": {
+            "fields": [
+              "id",
+              "name",
+              "mimeType",
+              "webViewLink"
+            ]
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -761,6 +1138,50 @@
             {
               "node": "SEO Website Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "WordPress Pages": {
+        "ai_tool": [
+          [
+            {
+              "node": "SEO Website Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Website / Sitemap Check": {
+        "ai_tool": [
+          [
+            {
+              "node": "SEO Website Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase SEO Status": {
+        "ai_tool": [
+          [
+            {
+              "node": "SEO Website Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Drive Assets": {
+        "ai_tool": [
+          [
+            {
+              "node": "SEO Website Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -842,6 +1263,117 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-social-facebook",
+        "name": "Facebook Graph",
+        "type": "n8n-nodes-base.facebookGraphApiTool",
+        "typeVersion": 1.1,
+        "position": [
+          160,
+          680
+        ],
+        "parameters": {
+          "authType": "accessToken",
+          "hostUrl": "graph.facebook.com",
+          "httpRequestMethod": "={{ $fromAI('method', 'Meta Graph method: GET, POST or DELETE') }}",
+          "graphApiVersion": "v25.0",
+          "node": "={{ $fromAI('node', 'Facebook Page ID or Instagram Business Account ID') }}",
+          "edge": "={{ $fromAI('edge', 'Graph edge such as feed, photos, media or media_publish') }}",
+          "allowUnauthorizedCerts": false,
+          "sendBinaryData": false,
+          "queryParametersJson": "={{ $fromAI('params', 'JSON parameters for this Meta Graph request') }}"
+        },
+        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup."
+      },
+      {
+        "id": "vnx-tool-social-instagram",
+        "name": "Instagram via Meta Graph",
+        "type": "n8n-nodes-base.facebookGraphApiTool",
+        "typeVersion": 1.1,
+        "position": [
+          360,
+          760
+        ],
+        "parameters": {
+          "authType": "accessToken",
+          "hostUrl": "graph.facebook.com",
+          "httpRequestMethod": "={{ $fromAI('method', 'Meta Graph method: GET, POST or DELETE') }}",
+          "graphApiVersion": "v25.0",
+          "node": "={{ $fromAI('node', 'Facebook Page ID or Instagram Business Account ID') }}",
+          "edge": "={{ $fromAI('edge', 'Graph edge such as feed, photos, media or media_publish') }}",
+          "allowUnauthorizedCerts": false,
+          "sendBinaryData": false,
+          "queryParametersJson": "={{ $fromAI('params', 'JSON parameters for this Meta Graph request') }}"
+        },
+        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup."
+      },
+      {
+        "id": "vnx-tool-social-linkedin",
+        "name": "LinkedIn Post",
+        "type": "n8n-nodes-base.linkedInTool",
+        "typeVersion": 1,
+        "position": [
+          560,
+          800
+        ],
+        "parameters": {
+          "resource": "post",
+          "operation": "create",
+          "authentication": "standard",
+          "postAs": "person",
+          "person": "={{ $fromAI('person', 'LinkedIn person URN from the connected account') }}",
+          "text": "={{ $fromAI('text', 'Approved LinkedIn post text') }}",
+          "shareMediaCategory": "NONE",
+          "additionalFields": {
+            "visibility": "PUBLIC"
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-social-buffer",
+        "name": "Buffer API",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          760,
+          760
+        ],
+        "parameters": {
+          "method": "={{ $fromAI('method', 'HTTP method for the requested API call') }}",
+          "url": "={{ $fromAI('url', 'Buffer API endpoint; use only after Buffer credential/API access is configured') }}",
+          "authentication": "none",
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all",
+          "options": {
+            "timeout": 10000
+          }
+        },
+        "notes": "Generic API fallback only because no native node is available here. Buffer API endpoint; use only after Buffer credential/API access is configured"
+      },
+      {
+        "id": "vnx-tool-social-pinterest",
+        "name": "Pinterest API",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          960,
+          680
+        ],
+        "parameters": {
+          "method": "={{ $fromAI('method', 'HTTP method for the requested API call') }}",
+          "url": "={{ $fromAI('url', 'Pinterest API endpoint; use only after Pinterest OAuth is configured') }}",
+          "authentication": "none",
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all",
+          "options": {
+            "timeout": 10000
+          }
+        },
+        "notes": "Generic API fallback only because no native node is available here. Pinterest API endpoint; use only after Pinterest OAuth is configured"
       }
     ],
     "connections": {
@@ -862,6 +1394,61 @@
             {
               "node": "Social Bridge Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Facebook Graph": {
+        "ai_tool": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Instagram via Meta Graph": {
+        "ai_tool": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "LinkedIn Post": {
+        "ai_tool": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Buffer API": {
+        "ai_tool": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Pinterest API": {
+        "ai_tool": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -943,6 +1530,90 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-kiara-gmail-read",
+        "name": "Gmail Read Thread",
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.2,
+        "position": [
+          220,
+          680
+        ],
+        "parameters": {
+          "resource": "thread",
+          "operation": "get",
+          "authentication": "oAuth2",
+          "threadId": "={{ $fromAI('threadId', 'Existing Gmail thread ID to read') }}",
+          "simple": true,
+          "options": {
+            "returnOnlyMessages": true
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-kiara-gmail-reply",
+        "name": "Gmail Reply",
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.2,
+        "position": [
+          420,
+          760
+        ],
+        "parameters": {
+          "resource": "thread",
+          "operation": "reply",
+          "authentication": "oAuth2",
+          "threadId": "={{ $fromAI('threadId', 'Existing Gmail thread ID to reply to') }}",
+          "emailType": "text",
+          "message": "={{ $fromAI('reply', 'Reply text based on full thread context') }}",
+          "options": {
+            "replyToSenderOnly": true
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-kiara-supabase",
+        "name": "Supabase CRM",
+        "type": "n8n-nodes-base.supabaseTool",
+        "typeVersion": 1,
+        "position": [
+          620,
+          760
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "getAll",
+          "authentication": "secretKey",
+          "tableId": "={{ $fromAI('table', 'Existing Supabase table relevant to this task; do not invent unavailable tables') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filterType": "none"
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-kiara-telegram",
+        "name": "Telegram Alert",
+        "type": "n8n-nodes-base.telegramTool",
+        "typeVersion": 1.2,
+        "position": [
+          820,
+          680
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "={{ $fromAI('chatId', 'Approved Telegram chat ID or channel username') }}",
+          "text": "={{ $fromAI('text', 'Telegram message text') }}",
+          "replyMarkup": "none",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -963,6 +1634,50 @@
             {
               "node": "Kiara Inbox CRM Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gmail Read Thread": {
+        "ai_tool": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gmail Reply": {
+        "ai_tool": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase CRM": {
+        "ai_tool": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Alert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -1044,6 +1759,70 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-sales-supabase",
+        "name": "Supabase Lead CRM",
+        "type": "n8n-nodes-base.supabaseTool",
+        "typeVersion": 1,
+        "position": [
+          260,
+          680
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "getAll",
+          "authentication": "secretKey",
+          "tableId": "={{ $fromAI('table', 'Existing Supabase table relevant to this task; do not invent unavailable tables') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filterType": "none"
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-sales-gmail",
+        "name": "Gmail First Contact",
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.2,
+        "position": [
+          440,
+          740
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "send",
+          "authentication": "oAuth2",
+          "sendTo": "={{ $fromAI('recipient', 'Verified recipient business email; never invent an address') }}",
+          "subject": "={{ $fromAI('subject', 'Email subject') }}",
+          "emailType": "text",
+          "message": "={{ $fromAI('message', 'Email body; concise and professional') }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-sales-telegram",
+        "name": "Telegram Fallback",
+        "type": "n8n-nodes-base.telegramTool",
+        "typeVersion": 1.2,
+        "position": [
+          640,
+          740
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "={{ $fromAI('chatId', 'Approved Telegram chat ID or channel username') }}",
+          "text": "={{ $fromAI('text', 'Telegram message text') }}",
+          "replyMarkup": "none",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -1064,6 +1843,39 @@
             {
               "node": "Sales Hunter Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase Lead CRM": {
+        "ai_tool": [
+          [
+            {
+              "node": "Sales Hunter Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gmail First Contact": {
+        "ai_tool": [
+          [
+            {
+              "node": "Sales Hunter Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Fallback": {
+        "ai_tool": [
+          [
+            {
+              "node": "Sales Hunter Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -1145,6 +1957,119 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-ops-github",
+        "name": "GitHub CI Workflow",
+        "type": "n8n-nodes-base.githubTool",
+        "typeVersion": 1.1,
+        "position": [
+          160,
+          680
+        ],
+        "parameters": {
+          "resource": "workflow",
+          "operation": "get",
+          "authentication": "accessToken",
+          "owner": {
+            "__rl": true,
+            "mode": "name",
+            "value": "laxmigarmant913-debug"
+          },
+          "repository": {
+            "__rl": true,
+            "mode": "name",
+            "value": "vidnexa-saas-dev"
+          },
+          "workflowId": {
+            "__rl": true,
+            "mode": "filename",
+            "value": "={{ $fromAI('workflow', 'GitHub Actions workflow filename') }}"
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-ops-cloudflare",
+        "name": "Cloudflare Health",
+        "type": "n8n-nodes-base.cloudflareTool",
+        "typeVersion": 1,
+        "position": [
+          360,
+          760
+        ],
+        "parameters": {
+          "resource": "zoneCertificate",
+          "operation": "getMany",
+          "zoneId": "={{ $fromAI('zoneId', 'Cloudflare zone ID to inspect') }}",
+          "returnAll": false,
+          "limit": 25,
+          "filters": {}
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-ops-supabase",
+        "name": "Supabase Ops",
+        "type": "n8n-nodes-base.supabaseTool",
+        "typeVersion": 1,
+        "position": [
+          560,
+          800
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "getAll",
+          "authentication": "secretKey",
+          "tableId": "={{ $fromAI('table', 'Existing Supabase table relevant to this task; do not invent unavailable tables') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filterType": "none"
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-ops-railway",
+        "name": "Railway API",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          760,
+          760
+        ],
+        "parameters": {
+          "method": "={{ $fromAI('method', 'HTTP method for the requested API call') }}",
+          "url": "={{ $fromAI('url', 'Railway API status endpoint; read-only checks by default') }}",
+          "authentication": "none",
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all",
+          "options": {
+            "timeout": 10000
+          }
+        },
+        "notes": "Generic API fallback only because no native node is available here. Railway API status endpoint; read-only checks by default"
+      },
+      {
+        "id": "vnx-tool-ops-telegram",
+        "name": "Telegram Ops Alert",
+        "type": "n8n-nodes-base.telegramTool",
+        "typeVersion": 1.2,
+        "position": [
+          960,
+          680
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "sendMessage",
+          "chatId": "={{ $fromAI('chatId', 'Approved Telegram chat ID or channel username') }}",
+          "text": "={{ $fromAI('text', 'Telegram message text') }}",
+          "replyMarkup": "none",
+          "additionalFields": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -1165,6 +2090,61 @@
             {
               "node": "Platform Ops Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "GitHub CI Workflow": {
+        "ai_tool": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Cloudflare Health": {
+        "ai_tool": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase Ops": {
+        "ai_tool": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Railway API": {
+        "ai_tool": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Telegram Ops Alert": {
+        "ai_tool": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -1247,6 +2227,115 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-growth-meta",
+        "name": "Facebook / Instagram Meta",
+        "type": "n8n-nodes-base.facebookGraphApiTool",
+        "typeVersion": 1.1,
+        "position": [
+          200,
+          680
+        ],
+        "parameters": {
+          "authType": "accessToken",
+          "hostUrl": "graph.facebook.com",
+          "httpRequestMethod": "={{ $fromAI('method', 'Meta Graph method: GET, POST or DELETE') }}",
+          "graphApiVersion": "v25.0",
+          "node": "={{ $fromAI('node', 'Facebook Page ID or Instagram Business Account ID') }}",
+          "edge": "={{ $fromAI('edge', 'Graph edge such as feed, photos, media or media_publish') }}",
+          "allowUnauthorizedCerts": false,
+          "sendBinaryData": false,
+          "queryParametersJson": "={{ $fromAI('params', 'JSON parameters for this Meta Graph request') }}"
+        },
+        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup."
+      },
+      {
+        "id": "vnx-tool-growth-linkedin",
+        "name": "LinkedIn Brand Post",
+        "type": "n8n-nodes-base.linkedInTool",
+        "typeVersion": 1,
+        "position": [
+          420,
+          760
+        ],
+        "parameters": {
+          "resource": "post",
+          "operation": "create",
+          "authentication": "standard",
+          "postAs": "person",
+          "person": "={{ $fromAI('person', 'LinkedIn person URN from the connected account') }}",
+          "text": "={{ $fromAI('text', 'Approved LinkedIn post text') }}",
+          "shareMediaCategory": "NONE",
+          "additionalFields": {
+            "visibility": "PUBLIC"
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-growth-wordpress",
+        "name": "WordPress Website",
+        "type": "n8n-nodes-base.wordpressTool",
+        "typeVersion": 1,
+        "position": [
+          640,
+          760
+        ],
+        "parameters": {
+          "resource": "page",
+          "operation": "getAll",
+          "authType": "basicAuth",
+          "returnAll": false,
+          "limit": 10,
+          "options": {
+            "status": "publish"
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-growth-drive",
+        "name": "Google Drive Creative",
+        "type": "n8n-nodes-base.googleDriveTool",
+        "typeVersion": 3,
+        "position": [
+          860,
+          680
+        ],
+        "parameters": {
+          "resource": "fileFolder",
+          "operation": "search",
+          "authentication": "oAuth2",
+          "searchMethod": "name",
+          "queryString": "={{ $fromAI('query', 'File or folder name to find in Google Drive') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filter": {
+            "driveId": {
+              "__rl": true,
+              "mode": "list",
+              "value": "My Drive"
+            },
+            "folderId": {
+              "__rl": true,
+              "mode": "list",
+              "value": "root",
+              "cachedResultName": "/ (Root folder)"
+            },
+            "whatToSearch": "all",
+            "includeTrashed": false
+          },
+          "options": {
+            "fields": [
+              "id",
+              "name",
+              "mimeType",
+              "webViewLink"
+            ]
+          }
+        },
+        "notes": "Connect the matching credential before live use."
       }
     ],
     "connections": {
@@ -1267,6 +2356,50 @@
             {
               "node": "Growth Brand Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Facebook / Instagram Meta": {
+        "ai_tool": [
+          [
+            {
+              "node": "Growth Brand Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "LinkedIn Brand Post": {
+        "ai_tool": [
+          [
+            {
+              "node": "Growth Brand Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "WordPress Website": {
+        "ai_tool": [
+          [
+            {
+              "node": "Growth Brand Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Drive Creative": {
+        "ai_tool": [
+          [
+            {
+              "node": "Growth Brand Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
@@ -1348,6 +2481,85 @@
             "name": "Groq account"
           }
         }
+      },
+      {
+        "id": "vnx-tool-revenue-gmail-read",
+        "name": "Gmail Client Thread",
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.2,
+        "position": [
+          180,
+          680
+        ],
+        "parameters": {
+          "resource": "thread",
+          "operation": "get",
+          "authentication": "oAuth2",
+          "threadId": "={{ $fromAI('threadId', 'Existing Gmail thread ID to read') }}",
+          "simple": true,
+          "options": {
+            "returnOnlyMessages": true
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-revenue-gmail-send",
+        "name": "Gmail Outreach",
+        "type": "n8n-nodes-base.gmailTool",
+        "typeVersion": 2.2,
+        "position": [
+          380,
+          760
+        ],
+        "parameters": {
+          "resource": "message",
+          "operation": "send",
+          "authentication": "oAuth2",
+          "sendTo": "={{ $fromAI('recipient', 'Verified recipient business email; never invent an address') }}",
+          "subject": "={{ $fromAI('subject', 'Email subject') }}",
+          "emailType": "text",
+          "message": "={{ $fromAI('message', 'Email body; concise and professional') }}",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-revenue-supabase",
+        "name": "Supabase Revenue CRM",
+        "type": "n8n-nodes-base.supabaseTool",
+        "typeVersion": 1,
+        "position": [
+          600,
+          760
+        ],
+        "parameters": {
+          "resource": "row",
+          "operation": "getAll",
+          "authentication": "secretKey",
+          "tableId": "={{ $fromAI('table', 'Existing Supabase table relevant to this task; do not invent unavailable tables') }}",
+          "returnAll": false,
+          "limit": 20,
+          "filterType": "none"
+        },
+        "notes": "Connect the matching credential before live use."
+      },
+      {
+        "id": "vnx-tool-revenue-stripe",
+        "name": "Stripe Status",
+        "type": "n8n-nodes-base.stripeTool",
+        "typeVersion": 1,
+        "position": [
+          820,
+          680
+        ],
+        "parameters": {
+          "resource": "balance",
+          "operation": "get"
+        },
+        "notes": "Read-only Stripe balance/status tool. Charges/refunds are not enabled here."
       }
     ],
     "connections": {
@@ -1368,6 +2580,50 @@
             {
               "node": "Revenue Client Specialist",
               "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gmail Client Thread": {
+        "ai_tool": [
+          [
+            {
+              "node": "Revenue Client Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Gmail Outreach": {
+        "ai_tool": [
+          [
+            {
+              "node": "Revenue Client Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase Revenue CRM": {
+        "ai_tool": [
+          [
+            {
+              "node": "Revenue Client Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Stripe Status": {
+        "ai_tool": [
+          [
+            {
+              "node": "Revenue Client Specialist",
+              "type": "ai_tool",
               "index": 0
             }
           ]
