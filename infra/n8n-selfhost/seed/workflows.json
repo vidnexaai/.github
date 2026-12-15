@@ -1696,6 +1696,51 @@
           "responseType": "json",
           "fieldsToInclude": "all"
         }
+      },
+      {
+        "id": "vnx-action-kiara_run",
+        "name": "Supabase Kiara Run",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          620,
+          1020
+        ],
+        "notes": "Controlled action via Supabase. Real execution is guarded server-side. Do not use for duplicate/repeated runs unless the user explicitly requests it.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"kiara_run\"}",
+          "options": {
+            "timeout": 120000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -1722,6 +1767,17 @@
         ]
       },
       "Supabase Kiara Executor": {
+        "ai_tool": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase Kiara Run": {
         "ai_tool": [
           [
             {
@@ -1917,6 +1973,51 @@
           "responseType": "json",
           "fieldsToInclude": "all"
         }
+      },
+      {
+        "id": "vnx-action-sales_run",
+        "name": "Supabase Sales Run",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          360,
+          1020
+        ],
+        "notes": "Controlled action via Supabase. Real execution is guarded server-side. Do not use for duplicate/repeated runs unless the user explicitly requests it.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"sales_run\"}",
+          "options": {
+            "timeout": 120000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -1943,6 +2044,17 @@
         ]
       },
       "Supabase Sales Executor": {
+        "ai_tool": [
+          [
+            {
+              "node": "Sales Hunter Specialist",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Supabase Sales Run": {
         "ai_tool": [
           [
             {
