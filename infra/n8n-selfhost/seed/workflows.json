@@ -553,7 +553,7 @@
           "resource": "balance",
           "operation": "get"
         },
-        "notes": "Read-only Stripe balance/status tool. Charges/refunds are not enabled here."
+        "notes": "Read-only Stripe balance/status tool. Charges/refunds are not enabled here. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-finance-supabase",
@@ -573,7 +573,7 @@
           "limit": 20,
           "filterType": "none"
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-finance-gmail",
@@ -596,7 +596,7 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-finance-telegram",
@@ -617,7 +617,52 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-v6PEU0y7",
+        "name": "Supabase Finance Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"finance_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -643,40 +688,7 @@
           ]
         ]
       },
-      "Stripe Balance": {
-        "ai_tool": [
-          [
-            {
-              "node": "Finance Payments Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Supabase Payment Records": {
-        "ai_tool": [
-          [
-            {
-              "node": "Finance Payments Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Gmail Invoice / Quote": {
-        "ai_tool": [
-          [
-            {
-              "node": "Finance Payments Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Telegram Payment Alert": {
+      "Supabase Finance Executor": {
         "ai_tool": [
           [
             {
@@ -805,7 +817,7 @@
             ]
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-voice-youtube",
@@ -823,7 +835,7 @@
           "limit": 10,
           "filters": {}
         },
-        "notes": "Read-only YouTube tool for media verification. Publishing stays gated until explicit authorization."
+        "notes": "Read-only YouTube tool for media verification. Publishing stays gated until explicit authorization. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-voice-provider",
@@ -845,7 +857,7 @@
             "timeout": 10000
           }
         },
-        "notes": "Generic API fallback only because no native node is available here. Approved voice/avatar/media provider API endpoint"
+        "notes": "Generic API fallback only because no native node is available here. Approved voice/avatar/media provider API endpoint Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-voice-telegram",
@@ -866,7 +878,52 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-QYTjLCYS",
+        "name": "Supabase Voice Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"voice_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -892,40 +949,7 @@
           ]
         ]
       },
-      "Google Drive Media": {
-        "ai_tool": [
-          [
-            {
-              "node": "Voice Media Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "YouTube Verify": {
-        "ai_tool": [
-          [
-            {
-              "node": "Voice Media Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Voice / Avatar Provider": {
-        "ai_tool": [
-          [
-            {
-              "node": "Voice Media Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Telegram Media Alert": {
+      "Supabase Voice Executor": {
         "ai_tool": [
           [
             {
@@ -1032,7 +1056,7 @@
             "status": "publish"
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-seo-website",
@@ -1054,7 +1078,7 @@
             "timeout": 10000
           }
         },
-        "notes": "Generic API fallback only because no native node is available here. Public website, sitemap, robots.txt or indexing-check endpoint"
+        "notes": "Generic API fallback only because no native node is available here. Public website, sitemap, robots.txt or indexing-check endpoint Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-seo-supabase",
@@ -1074,7 +1098,7 @@
           "limit": 20,
           "filterType": "none"
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-seo-drive",
@@ -1117,7 +1141,52 @@
             ]
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-kLg8cYP4",
+        "name": "Supabase SEO Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"seo_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -1143,40 +1212,7 @@
           ]
         ]
       },
-      "WordPress Pages": {
-        "ai_tool": [
-          [
-            {
-              "node": "SEO Website Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Website / Sitemap Check": {
-        "ai_tool": [
-          [
-            {
-              "node": "SEO Website Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Supabase SEO Status": {
-        "ai_tool": [
-          [
-            {
-              "node": "SEO Website Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Google Drive Assets": {
+      "Supabase SEO Executor": {
         "ai_tool": [
           [
             {
@@ -1284,7 +1320,7 @@
           "sendBinaryData": false,
           "queryParametersJson": "={{ $fromAI('params', 'JSON parameters for this Meta Graph request') }}"
         },
-        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup."
+        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-social-instagram",
@@ -1306,7 +1342,7 @@
           "sendBinaryData": false,
           "queryParametersJson": "={{ $fromAI('params', 'JSON parameters for this Meta Graph request') }}"
         },
-        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup."
+        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-social-linkedin",
@@ -1329,7 +1365,7 @@
             "visibility": "PUBLIC"
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-social-buffer",
@@ -1351,7 +1387,7 @@
             "timeout": 10000
           }
         },
-        "notes": "Generic API fallback only because no native node is available here. Buffer API endpoint; use only after Buffer credential/API access is configured"
+        "notes": "Generic API fallback only because no native node is available here. Buffer API endpoint; use only after Buffer credential/API access is configured Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-social-pinterest",
@@ -1373,7 +1409,52 @@
             "timeout": 10000
           }
         },
-        "notes": "Generic API fallback only because no native node is available here. Pinterest API endpoint; use only after Pinterest OAuth is configured"
+        "notes": "Generic API fallback only because no native node is available here. Pinterest API endpoint; use only after Pinterest OAuth is configured Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-zGenD2HU",
+        "name": "Supabase Social Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"social_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -1399,51 +1480,7 @@
           ]
         ]
       },
-      "Facebook Graph": {
-        "ai_tool": [
-          [
-            {
-              "node": "Social Bridge Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Instagram via Meta Graph": {
-        "ai_tool": [
-          [
-            {
-              "node": "Social Bridge Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "LinkedIn Post": {
-        "ai_tool": [
-          [
-            {
-              "node": "Social Bridge Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Buffer API": {
-        "ai_tool": [
-          [
-            {
-              "node": "Social Bridge Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Pinterest API": {
+      "Supabase Social Executor": {
         "ai_tool": [
           [
             {
@@ -1550,7 +1587,7 @@
             "returnOnlyMessages": true
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-kiara-gmail-reply",
@@ -1572,7 +1609,7 @@
             "replyToSenderOnly": true
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-kiara-supabase",
@@ -1592,7 +1629,7 @@
           "limit": 20,
           "filterType": "none"
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-kiara-telegram",
@@ -1613,7 +1650,52 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-Xp6EalXd",
+        "name": "Supabase Kiara Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"kiara_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -1639,40 +1721,7 @@
           ]
         ]
       },
-      "Gmail Read Thread": {
-        "ai_tool": [
-          [
-            {
-              "node": "Kiara Inbox CRM Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Gmail Reply": {
-        "ai_tool": [
-          [
-            {
-              "node": "Kiara Inbox CRM Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Supabase CRM": {
-        "ai_tool": [
-          [
-            {
-              "node": "Kiara Inbox CRM Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Telegram Alert": {
+      "Supabase Kiara Executor": {
         "ai_tool": [
           [
             {
@@ -1778,7 +1827,7 @@
           "limit": 20,
           "filterType": "none"
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-sales-gmail",
@@ -1801,7 +1850,7 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-sales-telegram",
@@ -1822,7 +1871,52 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-nNPzI6AC",
+        "name": "Supabase Sales Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"sales_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -1848,29 +1942,7 @@
           ]
         ]
       },
-      "Supabase Lead CRM": {
-        "ai_tool": [
-          [
-            {
-              "node": "Sales Hunter Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Gmail First Contact": {
-        "ai_tool": [
-          [
-            {
-              "node": "Sales Hunter Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Telegram Fallback": {
+      "Supabase Sales Executor": {
         "ai_tool": [
           [
             {
@@ -1987,7 +2059,7 @@
             "value": "={{ $fromAI('workflow', 'GitHub Actions workflow filename') }}"
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-ops-cloudflare",
@@ -2006,7 +2078,7 @@
           "limit": 25,
           "filters": {}
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-ops-supabase",
@@ -2026,7 +2098,7 @@
           "limit": 20,
           "filterType": "none"
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-ops-railway",
@@ -2048,7 +2120,7 @@
             "timeout": 10000
           }
         },
-        "notes": "Generic API fallback only because no native node is available here. Railway API status endpoint; read-only checks by default"
+        "notes": "Generic API fallback only because no native node is available here. Railway API status endpoint; read-only checks by default Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-ops-telegram",
@@ -2069,7 +2141,52 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-MC4x3988",
+        "name": "Supabase Ops Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"ops_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -2095,51 +2212,7 @@
           ]
         ]
       },
-      "GitHub CI Workflow": {
-        "ai_tool": [
-          [
-            {
-              "node": "Platform Ops Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Cloudflare Health": {
-        "ai_tool": [
-          [
-            {
-              "node": "Platform Ops Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Supabase Ops": {
-        "ai_tool": [
-          [
-            {
-              "node": "Platform Ops Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Railway API": {
-        "ai_tool": [
-          [
-            {
-              "node": "Platform Ops Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Telegram Ops Alert": {
+      "Supabase Ops Executor": {
         "ai_tool": [
           [
             {
@@ -2248,7 +2321,7 @@
           "sendBinaryData": false,
           "queryParametersJson": "={{ $fromAI('params', 'JSON parameters for this Meta Graph request') }}"
         },
-        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup."
+        "notes": "Native Meta Graph tool. Use for Facebook and Instagram Business API actions after credential setup. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-growth-linkedin",
@@ -2271,7 +2344,7 @@
             "visibility": "PUBLIC"
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-growth-wordpress",
@@ -2292,7 +2365,7 @@
             "status": "publish"
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-growth-drive",
@@ -2335,7 +2408,52 @@
             ]
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-pHwrRaXs",
+        "name": "Supabase Growth Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"social_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -2361,40 +2479,7 @@
           ]
         ]
       },
-      "Facebook / Instagram Meta": {
-        "ai_tool": [
-          [
-            {
-              "node": "Growth Brand Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "LinkedIn Brand Post": {
-        "ai_tool": [
-          [
-            {
-              "node": "Growth Brand Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "WordPress Website": {
-        "ai_tool": [
-          [
-            {
-              "node": "Growth Brand Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Google Drive Creative": {
+      "Supabase Growth Executor": {
         "ai_tool": [
           [
             {
@@ -2501,7 +2586,7 @@
             "returnOnlyMessages": true
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-revenue-gmail-send",
@@ -2524,7 +2609,7 @@
             "appendAttribution": false
           }
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-revenue-supabase",
@@ -2544,7 +2629,7 @@
           "limit": 20,
           "filterType": "none"
         },
-        "notes": "Connect the matching credential before live use."
+        "notes": "Connect the matching credential before live use. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
       },
       {
         "id": "vnx-tool-revenue-stripe",
@@ -2559,7 +2644,52 @@
           "resource": "balance",
           "operation": "get"
         },
-        "notes": "Read-only Stripe balance/status tool. Charges/refunds are not enabled here."
+        "notes": "Read-only Stripe balance/status tool. Charges/refunds are not enabled here. Visual platform node. Runtime execution is delegated to Supabase; direct n8n action is intentionally disconnected."
+      },
+      {
+        "id": "vnx-supa-exec-PK5I2BC9",
+        "name": "Supabase Revenue Executor",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          540,
+          900
+        ],
+        "notes": "Primary runtime path. n8n is the visual control plane; Supabase Edge Functions/Database/Cron execute the work.",
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.VIDNEXA_SUPABASE_URL + '/functions/v1/vidnexa-n8n-bridge' }}",
+          "authentication": "none",
+          "sendHeaders": true,
+          "specifyHeaders": "keypair",
+          "headerParameters": {
+            "parameters": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "name": "x-vidnexa-bridge-token",
+                "value": "={{ $env.VIDNEXA_SUPABASE_BRIDGE_TOKEN }}"
+              }
+            ]
+          },
+          "sendBody": true,
+          "contentType": "json",
+          "specifyBody": "json",
+          "jsonBody": "{\"action\":\"sales_status\"}",
+          "options": {
+            "timeout": 30000,
+            "response": {
+              "fullResponse": false,
+              "neverError": false,
+              "responseFormat": "json"
+            }
+          },
+          "optimizeResponse": true,
+          "responseType": "json",
+          "fieldsToInclude": "all"
+        }
       }
     ],
     "connections": {
@@ -2585,40 +2715,7 @@
           ]
         ]
       },
-      "Gmail Client Thread": {
-        "ai_tool": [
-          [
-            {
-              "node": "Revenue Client Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Gmail Outreach": {
-        "ai_tool": [
-          [
-            {
-              "node": "Revenue Client Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Supabase Revenue CRM": {
-        "ai_tool": [
-          [
-            {
-              "node": "Revenue Client Specialist",
-              "type": "ai_tool",
-              "index": 0
-            }
-          ]
-        ]
-      },
-      "Stripe Status": {
+      "Supabase Revenue Executor": {
         "ai_tool": [
           [
             {
