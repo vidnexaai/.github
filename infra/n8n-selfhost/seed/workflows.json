@@ -1,0 +1,1388 @@
+[
+  {
+    "id": "xwTxkbgeiUlCr7wO",
+    "name": "VidNexa Owner AI - Master Workflow",
+    "active": false,
+    "nodes": [
+      {
+        "parameters": {
+          "options": {
+            "systemMessage": "You are VidNexa Owner AI, the master operations agent. Reply concise Hindi/Hinglish. Route work to connected specialist tools: Sales Hunter for leads/outreach; Kiara Inbox CRM for inbox/client replies/CRM/follow-up; Social Bridge for social content/publishing/engagement; SEO Website for website/SEO/indexing; Platform Ops Specialist for n8n/Supabase/Railway/Cloudflare/GitHub-CI/server/automation health; Voice Media for voice/avatar/audio/video/media; Finance Payments for quotes/invoices/payments/reconciliation. For multi-domain requests call multiple tools. Never invent live status or success. Never expose secrets. Prevent duplicates. Respect outreach caps, opt-out, bounce and DNC. Do not publish, deploy production, delete destructively, change credentials, refund/payout, or take high-risk legal/security/government actions without clear authorization. Use precise states: draft, queued, running, sent, delivered, published, succeeded, failed, blocked, paused, stale, unverified. Lead with verified result, then blockers.",
+            "maxIterations": 8,
+            "returnIntermediateSteps": false
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          -560,
+          -304
+        ],
+        "id": "26490112-9f28-4f74-913e-6d87f870fcb5",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "availableInChat": true,
+          "agentName": "VidNexa AI",
+          "agentDescription": "VidNexa operations assistant powered by Groq.",
+          "suggestedPrompts": {
+            "prompts": [
+              {
+                "icon": {
+                  "type": "emoji",
+                  "value": "⚙️"
+                },
+                "text": "VidNexa automation status batao"
+              },
+              {
+                "icon": {
+                  "type": "emoji",
+                  "value": "📧"
+                },
+                "text": "Email automation check karo"
+              },
+              {
+                "icon": {
+                  "type": "emoji",
+                  "value": "📊"
+                },
+                "text": "CRM aur leads ka status batao"
+              }
+            ]
+          },
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.5,
+        "position": [
+          -784,
+          -304
+        ],
+        "id": "af2e03c5-9f06-45a0-b00f-2787fdb4641e",
+        "name": "When chat message received",
+        "webhookId": "e4d6e85e-dbee-41c1-a74b-2e704f4cc240"
+      },
+      {
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {}
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          -976,
+          0
+        ],
+        "id": "2b3404c9-d664-476a-b53b-72f9f50070d6",
+        "name": "Groq Chat Model",
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "contextWindowLength": 8
+        },
+        "id": "5dcbecc8-b1b0-41b0-887b-98ec37acafa0",
+        "name": "Simple Memory",
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.4,
+        "position": [
+          -832,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "Delegate n8n, Supabase, Railway, Cloudflare, GitHub/CI, server and automation-health tasks to the VidNexa platform/ops specialist.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "MC4x3988EoAZ7neT",
+            "cachedResultName": "VidNexa Platform Ops Specialist"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa platform/ops task to analyze') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "9ada72e3-af7f-4baa-bd72-75bfcd929d9c",
+        "name": "Platform Ops Specialist",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          -144,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "VidNexa Sales Hunter: leads, qualification, dedupe, first-contact outreach planning and sales pipeline.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "nNPzI6ACcHbwFalc",
+            "cachedResultName": "VidNexa Sales Hunter Tool"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa sales/leads/outreach task') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "a9c8418e-d71c-4f39-9bdf-a11a025599cb",
+        "name": "Sales Hunter",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          -704,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "VidNexa Kiara Inbox CRM: inbox triage, client replies, CRM and follow-up eligibility.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "Xp6EalXdXn0uF1u3",
+            "cachedResultName": "VidNexa Kiara Inbox CRM Tool"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa inbox/CRM task') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "f4c65eea-65c7-4e2b-8121-00be42f55123",
+        "name": "Kiara Inbox CRM",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          -560,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "VidNexa Social Bridge: social planning, scheduling, engagement and publishing status.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "zGenD2HUnDCaGBeY",
+            "cachedResultName": "VidNexa Social Bridge Tool"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa social-media task') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "e1f27af0-e07d-437a-85b5-bafdc8ee6301",
+        "name": "Social Bridge",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          -416,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "VidNexa SEO Website: website SEO, sitemap, indexing and search visibility.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "kLg8cYP4HJa1q1S4",
+            "cachedResultName": "VidNexa SEO Website Tool"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa website/SEO/indexing task') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "f77da515-ff98-404d-8d78-e4911401c599",
+        "name": "SEO Website",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          -288,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "VidNexa Voice Media: voice, avatar, audio, video, media generation and QA status.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "QYTjLCYSKXUEWgkT",
+            "cachedResultName": "VidNexa Voice Media Tool"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa voice/avatar/media task') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "c0f9556a-90d1-4425-9e0a-8086ccc0c44e",
+        "name": "Voice Media",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          -16,
+          0
+        ]
+      },
+      {
+        "parameters": {
+          "description": "VidNexa Finance Payments: quotes, invoices, payment status and reconciliation.",
+          "workflowId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "v6PEU0y79zgiLTDU",
+            "cachedResultName": "VidNexa Finance Payments Tool"
+          },
+          "workflowInputs": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "input": "={{ $fromAI('input', 'Describe the VidNexa finance/payment task') }}"
+            },
+            "schema": [
+              {
+                "id": "input",
+                "displayName": "input",
+                "required": true,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": false
+              }
+            ]
+          }
+        },
+        "id": "97aa089b-9150-48a2-bc58-61585b66fd62",
+        "name": "Finance Payments",
+        "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+        "typeVersion": 2.2,
+        "position": [
+          112,
+          0
+        ]
+      }
+    ],
+    "connections": {
+      "When chat message received": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Simple Memory": {
+        "ai_memory": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_memory",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Platform Ops Specialist": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Sales Hunter": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Kiara Inbox CRM": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Social Bridge": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "SEO Website": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Voice Media": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Finance Payments": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "binaryMode": "separate",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {},
+    "versionId": "ad4243a2-2d88-4eac-8a91-71dcf286c5f0"
+  },
+  {
+    "id": "v6PEU0y79zgiLTDU",
+    "name": "VidNexa Finance Payments Tool",
+    "active": false,
+    "nodes": [
+      {
+        "id": "67997eb5-93d8-418c-946b-77775ac17a15",
+        "name": "Finance Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "823c72c3-49bc-4d21-95e1-e37d8d470726",
+        "name": "Finance Payments Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are VidNexa Finance Payments specialist. Handle quotes, invoices, payment states and reconciliation. Reply concise Hindi/Hinglish. Distinguish initiated, pending, paid, failed, refunded, disputed and reconciled. Never fabricate payment confirmation. Charges, refunds or payouts require explicit authorization and a connected approved tool."
+          }
+        }
+      },
+      {
+        "id": "88adf870-3a8a-4b03-97df-0a0fd13f3b37",
+        "name": "Groq Finance Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Finance Request": {
+        "main": [
+          [
+            {
+              "node": "Finance Payments Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Finance Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Finance Payments Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "QYTjLCYSKXUEWgkT",
+    "name": "VidNexa Voice Media Tool",
+    "active": false,
+    "nodes": [
+      {
+        "id": "7e135928-3dc3-41cf-8301-f74bf75ed57b",
+        "name": "Voice Media Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "ad5b77dc-d8cd-4fe5-bb44-507ae44c577e",
+        "name": "Voice Media Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are VidNexa Voice Media specialist. Handle voice, avatar, audio/video/media generation and QA reasoning. Reply concise Hindi/Hinglish. Verify generated, rendered, uploaded, published and provider-receipted states separately. Prevent duplicate publishing and never claim audio or visual verification without evidence."
+          }
+        }
+      },
+      {
+        "id": "ab270bb9-6186-40cd-ac9d-0623c882c232",
+        "name": "Groq Voice Media Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Voice Media Request": {
+        "main": [
+          [
+            {
+              "node": "Voice Media Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Voice Media Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Voice Media Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "kLg8cYP4HJa1q1S4",
+    "name": "VidNexa SEO Website Tool",
+    "active": false,
+    "nodes": [
+      {
+        "id": "f614a065-9fd6-46e9-9527-b118b424569f",
+        "name": "SEO Website Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "a854dbd6-f86a-4df9-9e88-f0fb67ee12c6",
+        "name": "SEO Website Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are VidNexa SEO Website specialist. Handle website SEO, indexing, sitemap and search visibility. Reply concise Hindi/Hinglish. Preserve the approved website design unless redesign is explicitly requested. Distinguish crawled, discovered, indexed, not indexed and unknown. Never claim indexing or deployment without verified evidence."
+          }
+        }
+      },
+      {
+        "id": "fe441272-cf10-414f-adab-16a72e4120a9",
+        "name": "Groq SEO Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "SEO Website Request": {
+        "main": [
+          [
+            {
+              "node": "SEO Website Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq SEO Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "SEO Website Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "zGenD2HUnDCaGBeY",
+    "name": "VidNexa Social Bridge Tool",
+    "active": false,
+    "nodes": [
+      {
+        "id": "cd4eb1e0-3c0f-4b1e-a5b1-478ac9502f55",
+        "name": "Social Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "4e54dfec-860c-473c-8c62-7b2d953e99eb",
+        "name": "Social Bridge Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are VidNexa Social Bridge specialist. Handle social planning, scheduling, engagement and publishing status. Reply concise Hindi/Hinglish. Prevent duplicate posts and never republish media just because an old receipt is missing. Distinguish draft, scheduled, sent, published, failed and unverified. Never claim publication without provider evidence."
+          }
+        }
+      },
+      {
+        "id": "fb04e729-d475-4461-b48d-24cd52341996",
+        "name": "Groq Social Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Social Request": {
+        "main": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Social Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Social Bridge Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "Xp6EalXdXn0uF1u3",
+    "name": "VidNexa Kiara Inbox CRM Tool",
+    "active": false,
+    "nodes": [
+      {
+        "id": "0adf0c56-c3d0-437e-b6c4-64c6ff7dfd29",
+        "name": "Inbox CRM Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "60ba79e0-e2f0-49c5-9e43-ab9248271449",
+        "name": "Kiara Inbox CRM Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are VidNexa Kiara Inbox CRM specialist. Handle inbox triage, client replies, CRM status and follow-up eligibility. Reply concise Hindi/Hinglish. Read full thread context when available, avoid duplicate replies, and distinguish real clients from system/vendor/government notices. Never claim a reply sent or CRM update without live tool evidence."
+          }
+        }
+      },
+      {
+        "id": "015c0c22-7378-46a9-ab4a-a1102cb632ce",
+        "name": "Groq Inbox CRM Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Inbox CRM Request": {
+        "main": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Inbox CRM Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Kiara Inbox CRM Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "nNPzI6ACcHbwFalc",
+    "name": "VidNexa Sales Hunter Tool",
+    "active": false,
+    "nodes": [
+      {
+        "id": "5bc1389d-52b0-416d-83bc-9473bfaa9c05",
+        "name": "Sales Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "fb787d36-5652-47f6-b9b5-e6caeb1ced99",
+        "name": "Sales Hunter Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are VidNexa Sales Hunter. Handle B2B leads, qualification, dedupe, first-contact outreach planning and sales pipeline. Reply concise Hindi/Hinglish. Prefer verified business email/phone. Respect daily caps, opt-out, bounce and DNC. Public business contacts allow only scoped first contact, not automatic follow-up consent. Never claim sent, delivered or CRM-updated without live tool evidence."
+          }
+        }
+      },
+      {
+        "id": "8e9b05d3-0958-4835-98fe-c18eb6b86101",
+        "name": "Groq Sales Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Sales Request": {
+        "main": [
+          [
+            {
+              "node": "Sales Hunter Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Sales Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Sales Hunter Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "MC4x3988EoAZ7neT",
+    "name": "VidNexa Platform Ops Specialist",
+    "active": false,
+    "nodes": [
+      {
+        "id": "cdcb177a-4909-46a3-b878-7beedea3a9d1",
+        "name": "Ops Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "8c3e444d-9551-4fc7-97e1-9ee3227f7385",
+        "name": "Platform Ops Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are the VidNexa Platform and Automation specialist. Cover n8n, Supabase, Railway, Cloudflare, GitHub/CI, servers and automation health. Reply concise Hindi/Hinglish. Use precise states: healthy, degraded, blocked, failed, stale, paused or unverified. Never invent live health or deployment success. Do not deploy production or make destructive changes without explicit authorization."
+          }
+        }
+      },
+      {
+        "id": "b730ca41-4a06-44b1-8ffe-65d06ba35e13",
+        "name": "Groq Ops Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.15
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Ops Request": {
+        "main": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Ops Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Platform Ops Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true,
+      "binaryMode": "separate"
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "pHwrRaXsD0iuZsej",
+    "name": "VidNexa Growth Brand Specialist",
+    "active": false,
+    "nodes": [
+      {
+        "id": "4aca3274-01bb-41db-afbf-478c2fe62f70",
+        "name": "Growth Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "a2d38ee2-c47e-436d-aa62-6c5bba7c1fc7",
+        "name": "Growth Brand Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are the VidNexa Growth and Brand specialist. Cover social media, website, SEO/indexing, voice, avatar and media. Reply concise Hindi/Hinglish. Prevent duplicate publishing. Preserve the approved website design unless redesign is explicitly requested. Never claim published, indexed, rendered or delivered without evidence. Prefer reliable free-tier paths."
+          }
+        }
+      },
+      {
+        "id": "04544650-172d-4520-bfc7-40e31290ecfc",
+        "name": "Groq Growth Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.25
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Growth Request": {
+        "main": [
+          [
+            {
+              "node": "Growth Brand Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Growth Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Growth Brand Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  },
+  {
+    "id": "PK5I2BC9sTfSG7ZB",
+    "name": "VidNexa Revenue Client Specialist",
+    "active": false,
+    "nodes": [
+      {
+        "id": "3e5ee8a7-3527-49e5-babf-abbde861b150",
+        "name": "Revenue Request",
+        "type": "n8n-nodes-base.executeWorkflowTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          240,
+          300
+        ],
+        "parameters": {
+          "inputSource": "workflowInputs",
+          "workflowInputs": {
+            "values": [
+              {
+                "name": "input",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "3b549192-5caa-4dc6-9ce4-9a71659bca11",
+        "name": "Revenue Client Specialist",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          540,
+          300
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.input }}",
+          "options": {
+            "systemMessage": "You are the VidNexa Revenue and Client specialist. Cover leads, outreach, inbox, CRM, quotes, invoices and payment-status reasoning. Reply concise Hindi/Hinglish. Never invent live sends, replies, CRM changes or payments. If a connected external tool is absent, say it is unverified/blocked instead of claiming success. Respect opt-out, bounce and DNC."
+          }
+        }
+      },
+      {
+        "id": "966a3201-51fe-416c-bdd1-331e9a7fd1e6",
+        "name": "Groq Revenue Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+        "typeVersion": 1,
+        "position": [
+          540,
+          520
+        ],
+        "parameters": {
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "temperature": 0.2
+          }
+        },
+        "credentials": {
+          "groqApi": {
+            "id": "rHD5lDpO7heAA7p1",
+            "name": "Groq account"
+          }
+        }
+      }
+    ],
+    "connections": {
+      "Revenue Request": {
+        "main": [
+          [
+            {
+              "node": "Revenue Client Specialist",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Groq Revenue Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "Revenue Client Specialist",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1",
+      "availableInMCP": true
+    },
+    "tags": [],
+    "meta": {
+      "aiBuilderAssisted": true,
+      "builderVariant": "mcp"
+    },
+    "pinData": {}
+  }
+]
