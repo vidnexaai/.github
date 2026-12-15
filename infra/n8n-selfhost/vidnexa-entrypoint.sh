@@ -4,7 +4,7 @@ set -eu
 mkdir -p /home/node/.n8n
 chown -R node:node /home/node/.n8n
 
-SEED_MARKER="/home/node/.n8n/.vidnexa_workflows_seed_v1"
+SEED_MARKER="/home/node/.n8n/.vidnexa_workflows_seed_v2"
 SEED_FILE="/opt/vidnexa-seed/workflows.json"
 
 if [ -f "$SEED_FILE" ] && [ ! -f "$SEED_MARKER" ]; then
