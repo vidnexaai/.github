@@ -57,7 +57,7 @@ export N8N_RUNNERS_MODE=external N8N_RUNNERS_BROKER_LISTEN_ADDRESS=127.0.0.1
 N8N_RUNNERS_AUTH_TOKEN=$(node -p 'require("node:crypto").randomBytes(32).toString("hex")')
 export N8N_RUNNERS_AUTH_TOKEN
 export N8N_RUNNERS_MAX_CONCURRENCY=1 N8N_CONCURRENCY_PRODUCTION_LIMIT=1
-export NODE_OPTIONS="$NODE_OPTIONS --max-old-space-size=320 --max-semi-space-size=1"
+export NODE_OPTIONS="$NODE_OPTIONS --max-old-space-size=308 --max-semi-space-size=1"
 (
   cd /home/runner
   exec su-exec 65532:65532 env -i PATH="$PATH" HOME=/home/runner \
@@ -67,15 +67,11 @@ export NODE_OPTIONS="$NODE_OPTIONS --max-old-space-size=320 --max-semi-space-siz
     NODE_OPTIONS="--max-old-space-size=${N8N_RUNNERS_MAX_OLD_SPACE_SIZE:-64} --max-semi-space-size=1" \
     /usr/local/bin/task-runner-launcher javascript
 ) &
-launcher=$!
-/usr/local/bin/vidnexa-entrypoint.sh "$@" &
-app=$!
-trap 'kill -TERM "$app" "$launcher" 2>/dev/null || true; wait "$app" || true; exit 0' TERM INT
-wait -n || true
-kill -TERM "$app" "$launcher" 2>/dev/null || true
-wait || true
-exit 1
+exec /usr/local/bin/vidnexa-entrypoint.sh "$@"
 SCRIPT
+RUN node --optimize-for-size --no-maglev --no-turbofan -v && \
+    sed -i 's|^exec su-exec node /docker-entrypoint.sh .*|exec su-exec node /usr/local/bin/node --optimize-for-size --no-maglev --no-turbofan /usr/local/bin/n8n "$@"|' /usr/local/bin/vidnexa-entrypoint.sh && \
+    grep -q optimize-for-size /usr/local/bin/vidnexa-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/low-memory.sh && sh -n /usr/local/bin/low-memory.sh
 ENTRYPOINT ["tini","--","/usr/local/bin/low-memory.sh"]
 CMD ["start"]
