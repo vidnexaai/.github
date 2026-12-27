@@ -49,10 +49,62 @@ js['env-overrides'].NODE_FUNCTION_ALLOW_EXTERNAL = '';
 config['task-runners'] = [js];
 fs.writeFileSync(path, JSON.stringify(config));
 CONFIG
+RUN cat > /usr/local/bin/workflow-audit.cjs <<'AUDIT'
+'use strict';
+// Compare one row at a time. No workflow parameters, names, or credentials in logs.
+const {DatabaseSync} = require('node:sqlite');
+const {createHash} = require('node:crypto');
+const norm = v => typeof v === 'string' ? v.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]+/g,'') : '';
+function stable(v) {
+ if (Array.isArray(v)) return v.map(stable);
+ if (v && typeof v==='object') return Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])]));
+ return v;
+}
+function digest(v){return createHash('sha256').update(JSON.stringify(stable(v))).digest('hex')}
+const db=new DatabaseSync('/home/node/.n8n/database.sqlite',{readOnly:true});
+const group=(m,key,id)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(id)};
+const sets={name:new Map(),logic:new Map(),shape:new Map()}, published=[],refs=new Map();
+const duplicates=m=>[...m.values()].filter(g=>g.length>1);
+function audit(){
+ const flags=db.prepare('PRAGMA table_info(workflow_entity)').all().map(c=>c.name);
+ const query='SELECT id,name,nodes,connections,settings,active FROM workflow_entity'+(flags.includes('isArchived')?' WHERE isArchived=0':'');
+ let count=0, skipped=0, empty=0;
+ for(const row of db.prepare(query).iterate()){
+  if(!/^[a-zA-Z0-9_-]{1,80}$/.test(row.id)){skipped++;continue}
+  count++;
+  group(sets.name,norm(row.name),row.id);
+  try{
+   const nodes=JSON.parse(row.nodes).filter(n=>n.type!=='n8n-nodes-base.stickyNote');
+   const edges=JSON.parse(row.connections);
+   if(row.active)published.push([row.id,nodes.filter(n=>!n.disabled&&/trigger|webhook|cron|poll|interval/i.test(n.type)).map(n=>n.type.split('.').pop().replace(/[^a-zA-Z0-9_-]/g,'').slice(0,40))]);
+   if(!nodes.length){empty++;continue}
+   for(const node of nodes){
+     const id=node.parameters?.workflowId;
+     const ref=typeof id==='string'?id:id?.value;
+     if(ref&&/^[a-zA-Z0-9_-]{1,80}$/.test(ref))group(refs,ref,row.id)
+   }
+   const body=nodes.map(({position,id,notes,notesInFlow,...node})=>node).sort((a,b)=>a.name.localeCompare(b.name));
+   group(sets.logic,digest([body,edges,JSON.parse(row.settings||'{}')]),row.id);
+   const types=new Map(nodes.map(n=>[n.name,n.type]));
+   const links=[];
+   for(const [origin,ports] of Object.entries(edges))for(const [channel,bundles] of Object.entries(ports))bundles.forEach((bundle,j)=>(bundle||[]).forEach(e=>links.push([types.get(origin),channel,j,types.get(e.node),e.type,e.index])));
+   group(sets.shape,digest([[...types.values()].sort(),links.sort()]),row.id)
+  }catch{skipped++}
+ }
+ const pairs=duplicates(sets.logic);
+ console.log('VN_AUDIT '+JSON.stringify({count,empty,skipped,active:published,names:duplicates(sets.name),logic:pairs,shape:duplicates(sets.shape),references:pairs.flat().map(id=>[id,refs.get(id)||[]])}));
+}
+try{audit()}finally{db.close()}
+AUDIT
+RUN node --check /usr/local/bin/workflow-audit.cjs
 RUN cat > /usr/local/bin/low-memory.sh <<'SCRIPT'
 #!/bin/sh
 set -eu
 if [ "$1" != start ]; then exec /usr/local/bin/vidnexa-entrypoint.sh "$@"; fi
+# Bounded local inventory, only for an existing volume. No background process.
+if [ -f /home/node/.n8n/database.sqlite ]; then
+  su-exec node node --no-warnings --max-old-space-size=60 /usr/local/bin/workflow-audit.cjs 2>/dev/null || echo VN_AUDIT_UNAVAILABLE
+fi
 # Skip remote editor catalog and release polling. Keep installed nodes available.
 export N8N_VERIFIED_PACKAGES_ENABLED=false N8N_VERSION_NOTIFICATIONS_ENABLED=false
 export N8N_RUNNERS_MODE=external N8N_RUNNERS_BROKER_LISTEN_ADDRESS=127.0.0.1
