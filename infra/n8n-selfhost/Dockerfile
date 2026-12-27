@@ -53,11 +53,13 @@ RUN cat > /usr/local/bin/low-memory.sh <<'SCRIPT'
 #!/bin/sh
 set -eu
 if [ "$1" != start ]; then exec /usr/local/bin/vidnexa-entrypoint.sh "$@"; fi
+# Skip remote editor catalog and release polling. Keep installed nodes available.
+export N8N_VERIFIED_PACKAGES_ENABLED=false N8N_VERSION_NOTIFICATIONS_ENABLED=false
 export N8N_RUNNERS_MODE=external N8N_RUNNERS_BROKER_LISTEN_ADDRESS=127.0.0.1
 N8N_RUNNERS_AUTH_TOKEN=$(node -p 'require("node:crypto").randomBytes(32).toString("hex")')
 export N8N_RUNNERS_AUTH_TOKEN
 export N8N_RUNNERS_MAX_CONCURRENCY=1 N8N_CONCURRENCY_PRODUCTION_LIMIT=1
-export NODE_OPTIONS="$NODE_OPTIONS --max-old-space-size=308 --max-semi-space-size=1"
+export NODE_OPTIONS="$NODE_OPTIONS --max-old-space-size=324 --max-semi-space-size=1"
 (
   cd /home/runner
   exec su-exec 65532:65532 env -i PATH="$PATH" HOME=/home/runner \
