@@ -101,89 +101,88 @@ RUN cat > /usr/local/bin/catalog.cjs <<'INSTALL'
 'use strict';
 const fs=require('node:fs'),crypto=require('node:crypto'),zlib=require('node:zlib'),assert=require('node:assert/strict');
 const {DatabaseSync,backup}=require('node:sqlite');
-const root='/home/node/.n8n/', file=root+'database.sqlite';
+const root='/home/node/.n8n/',file=root+'database.sqlite';
 const n=require('node:module').createRequire('/usr/local/lib/node_modules/n8n/package.json');
-let phase='init';
-async function run(){
- const raw=Buffer.from([0,1,2,3].map(i=>process.env['VN_PACK_'+i]).join(''),'base64');
- assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),'1ff2607d4850bed4db2aeafdc12fe6274c01e8567a3f6aee5916763d56a91592');
- const [all,cases]=JSON.parse(zlib.gunzipSync(raw));
- const count=Number(process.env.VN_PACK_COUNT);
- assert([18,630].includes(count));
- const batch=count===18?[...all.slice(0,10),...all.slice(150,158)]:all;
+let phase='read';
+async function check(){
+ const compressed=Buffer.from(process.env.VN_PACK_0,'base64');
+ assert.equal(crypto.createHash('sha256').update(compressed).digest('hex'),'89c9a47f937cff90447556e8ee270feb72228a78fd961089b7dd1a1ca68c19e3');
+ const pkg=JSON.parse(zlib.gunzipSync(compressed));
  const db=new DatabaseSync(file,{readOnly:true});
- const rows=db.prepare('SELECT id,name,active FROM workflow_entity').all();
- assert(rows.length>=1);
- const missing=[];
- const match=(actual,expected)=>actual.length===2&&actual.every((a,i)=>a.type===expected[i].type&&a.name===expected[i].name&&JSON.stringify(a.parameters)===JSON.stringify(expected[i].parameters)&&!a.disabled);
- const find=db.prepare('SELECT name,nodes,connections,active FROM workflow_entity WHERE id=?');
- for(const w of batch){
-   phase='check-'+w.id.slice(-4);
-   const row=find.get(w.id);
-   if(row){
-     assert.equal(row.name,w.name);assert(match(JSON.parse(row.nodes),w.nodes));
-     assert.deepEqual(JSON.parse(row.connections),w.connections);
-   }else{
-     assert(!rows.some(r=>r.name.toLowerCase()===w.name.toLowerCase()));
-     missing.push(w);
-   }
- }
- const active=batch.filter(w=>find.get(w.id)?.active).length;
- console.log('CATALOG preflight',count,'missing',missing.length,'published',active);
- if(active===count){db.close();return}
- phase='engine';
- n('reflect-metadata');n('./dist/config');
+ const get=db.prepare('SELECT nodes,connections,active,versionId,activeVersionId,isArchived FROM workflow_entity WHERE id=?');
+ const owner=get.get(pkg.id);
+ assert(owner.active&&!owner.isArchived);
+ console.log('CATALOG parent version matches live',owner.versionId===owner.activeVersionId);
+ const [gate,parse,guard,call,render]=pkg.nodes;
+ const test='conditions';
+ const previous=JSON.parse(owner.nodes);
+ if(previous.some(t=>t.name===gate.name)){console.log('CATALOG already staged');db.close();return}
+ phase='engine';n('reflect-metadata');n('./dist/config');
  const {Expression}=n('n8n-workflow');
  if(Expression.registerLegacyEvaluator)Expression.registerLegacyEvaluator(n('@n8n/tournament').Tournament);
- for(let i=0;i<18;i++){
-   phase='expression-'+i;
-   const w=all[i<10?i:i+140];
-   const [input,expected]=cases[i];
-   const data={$json:input};
-   const v=new Expression('UTC').resolveSimpleParameterValue(w.nodes[1].parameters.jsonOutput,data);
-   const parsed=typeof v==='string'?JSON.parse(v):v;
-   assert(parsed?.ok&&parsed.external_actions===false);
-   for(const [key,value] of Object.entries(expected))assert.equal(JSON.stringify(parsed.result[key]),JSON.stringify(value));
+ const engine=new Expression('UTC');
+ const evaluate=(value,input)=>engine.resolveSimpleParameterValue(value,{$json:input});
+ const condition=(node,input)=>evaluate(node.parameters.conditions.conditions[0].leftValue,input);
+ let raw;
+ try{raw=n(require('node:path').join(require('node:path').dirname(n.resolve('n8n-nodes-base/package.json')),'dist/nodes/Set/v2/raw.mode.js'))}catch{}
+ async function set(node,input){
+  const expression=node.parameters.jsonOutput;
+  if(!raw)return JSON.parse(evaluate(expression,input));
+  const ctx={evaluateExpression:v=>evaluate('='+v,input),continueOnFail:()=>false,getNode:()=>node};
+  const result=await raw.execute.call(ctx,{json:input},0,{...node.parameters.options,include:'none'},{jsonOutput:expression.slice(1)},node);
+  return result.json;
  }
- console.log('CATALOG 18 family expression checks passed');
+ console.log('CATALOG native Set module',!!raw);
+ phase='gate';
+ assert.equal(condition(gate,{chatInput:'hello'}),false);
+ for(const chatInput of ['/vn U000 {}','/vn I481 {}','/vn U001 {','/vn I305 []']){
+  assert.equal(condition(gate,{chatInput}),true);
+  const bad=await set(parse,{chatInput});
+  assert.equal(condition(guard,bad),false);
+ }
+ let verified=0;
+ for(let i=0;i<630;i++){
+  const code=(i<150?'U':'I')+String(i<150?i+1:i-149).padStart(3,'0');
+  const [sample,expected]=pkg.samples[i<150?i%10:10+((i-150)%8)];
+  const chatInput='/vn '+code+' '+JSON.stringify(sample);
+  phase='route-'+code;
+  assert.equal(condition(gate,{chatInput}),true);
+  const input=await set(parse,{chatInput});
+  assert.equal(condition(guard,input),true);
+  const id=evaluate(call.parameters.workflowId.value,input);
+  assert.equal(id,'VNXonDemand1'+code);
+  const row=get.get(id);
+  assert(row.active&&row.activeVersionId===row.versionId&&!row.isArchived);
+  const nodes=JSON.parse(row.nodes);
+  assert(nodes.length===2&&nodes[0].type==='n8n-nodes-base.executeWorkflowTrigger'&&nodes[1].type==='n8n-nodes-base.set'&&!nodes.some(t=>t.disabled||t.credentials));
+  phase='native-'+code;
+  const result=await set(nodes[1],input);
+  assert(result.ok&&result.catalog_id===code&&result.external_actions===false);
+  for(const [k,v] of Object.entries(expected))assert.deepEqual(result.result[k],v);
+  phase='format-'+code;
+  assert.equal(JSON.parse((await set(render,result)).output).catalog_id,code);
+  verified++;
+ }
+ console.log('CATALOG route and result checks passed',verified);
+ phase='conflict-check';
+ assert.equal(owner.versionId,owner.activeVersionId);
+ const edges=JSON.parse(owner.connections);
+ for(const name of pkg.inputs)assert.deepEqual(edges[name].main,[pkg.connections[gate.name].main[1]]);
+ assert(pkg.nodes.every(t=>!previous.some(p=>p.id===t.id||p.name===t.name)));
  phase='snapshot';
- const snapshot=root+'pre-catalog-'+count+'.sqlite';
+ const snapshot=root+'before-on-demand-routing.sqlite';
  if(!fs.existsSync(snapshot)){
-   const stat=fs.statfsSync(root);
-   assert(stat.bavail*stat.bsize>fs.statSync(file).size+48*1024*1024);
-   const tmp=snapshot+'.part';
-   await backup(db,tmp);
-   fs.chmodSync(tmp,0o600);
-   const check=new DatabaseSync(tmp,{readOnly:true});
-   assert.equal(check.prepare('pragma quick_check').get().quick_check,'ok');
-   check.close();fs.renameSync(tmp,snapshot);
+  const stat=fs.statfsSync(root);
+  assert(stat.bavail*stat.bsize>fs.statSync(file).size+40*1024*1024);
+  const tmp=snapshot+'.part';await backup(db,tmp);fs.chmodSync(tmp,0o600);
+  const check=new DatabaseSync(tmp,{readOnly:true});
+  assert.equal(check.prepare('pragma quick_check').get().quick_check,'ok');
+  check.close();fs.renameSync(tmp,snapshot);
  }
  db.close();
- phase='import';
- if(missing.length){
-   const dir=fs.mkdtempSync('/tmp/wf-');
-   try{
-    fs.writeFileSync(dir+'/input.json',JSON.stringify(missing),{mode:0o600});
-    const result=require('node:child_process').spawnSync('n8n',['import:workflow','--input='+dir+'/input.json'],{timeout:60000,encoding:'utf8',maxBuffer:1500000});
-    console.log('CATALOG import status',result.status,'count',missing.length);
-    if(result.status!==0)console.log('CATALOG import diagnostics',result.signal||'',String(result.stderr||result.stdout).split('\n').filter(t=>/error|failed|invalid|cannot/i.test(t)).slice(-2).map(t=>t.slice(0,100)).join(' '));
-    assert.equal(result.status,0);
-   }finally{fs.rmSync(dir,{recursive:true,force:true})}
- }
- const after=new DatabaseSync(file,{readOnly:true});
- const stmt=after.prepare('SELECT name,nodes,connections,active FROM workflow_entity WHERE id=?');
- let ready=0; const ids=[];
- for(const w of batch){
-   const row=stmt.get(w.id);
-   if(!row||row.name!==w.name||!match(JSON.parse(row.nodes),w.nodes))continue;
-   assert.deepEqual(JSON.parse(row.connections),w.connections);
-   ready++;if(!row.active)ids.push(w.id);
- }
- console.log('CATALOG saved and compared',ready,'of',count);
- after.close();
- if(ready===count&&ids.length)fs.writeFileSync('/tmp/approved-workflow-ids.json',JSON.stringify(ids),{flag:'wx',mode:0o600});
+ fs.writeFileSync('/tmp/approved-workflow-ids.json',JSON.stringify({...pkg,version:owner.versionId}),{flag:'wx',mode:0o600});
 }
-run().then(()=>process.exit(0)).catch(e=>{console.log('CATALOG stopped',phase,e.name,String(e.code||''),String(e.message||'').slice(0,95).replace(/[^a-zA-Z0-9 .:_-]/g,''));process.exit(1)});
+check().then(()=>process.exit(0)).catch(e=>{console.log('CATALOG stopped',phase,e.name,e.code||'',String(e.message||'').split('\n')[0].slice(0,100).replace(/[^a-zA-Z0-9 .:_-]/g,''));process.exit(1)});
 INSTALL
 RUN node --check /usr/local/bin/catalog.cjs
 RUN cat > /usr/local/bin/release.cjs <<'PUBLISH'
@@ -191,37 +190,44 @@ RUN cat > /usr/local/bin/release.cjs <<'PUBLISH'
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const n=require('node:module').createRequire('/usr/local/lib/node_modules/n8n/package.json');
 const {DatabaseSync}=require('node:sqlite');
-let phase='load',command,done=0;
-async function publish(){
- const ids=JSON.parse(fs.readFileSync('/tmp/approved-workflow-ids.json','utf8'));
- assert(ids.length<=630&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(id=>/^VNXonDemand1[UI][0-9]{3}$/.test(id)));
+let phase='load',command;
+async function draft(){
+ const {id,version,nodes,inputs,connections}=JSON.parse(fs.readFileSync('/tmp/approved-workflow-ids.json','utf8'));
  process.argv[2]='publish:workflow';
  n('reflect-metadata');n('./dist/config');
  const {Container}=n('@n8n/di');
  const {PublishWorkflowCommand}=n('./dist/commands/publish/workflow.js');
  phase='setup';
  command=Container.get(PublishWorkflowCommand);
- command.flags={id:ids[0]};
- await command.init();
+ command.flags={id};await command.init();
  const db=new DatabaseSync('/home/node/.n8n/database.sqlite',{readOnly:true});
- const check=db.prepare('SELECT active, activeVersionId, versionId, isArchived FROM workflow_entity WHERE id=?');
- phase='publish';
- const start=Date.now();
- for(const id of ids){
-  const row=check.get(id);
-  assert(!row.active&&!row.activeVersionId&&!row.isArchived&&row.versionId);
-  command.flags={id,versionId:row.versionId};
-  await command.run();
-  const state=check.get(id);
-  assert(state.active&&state.activeVersionId===row.versionId);
-  done++;
-  if(done%100===0)console.log('CATALOG published',done,'elapsed',Date.now()-start);
-  if(Date.now()-start>42000)break;
+ const read=db.prepare('SELECT nodes,connections,active,activeVersionId,versionId,isArchived FROM workflow_entity WHERE id=?');
+ const row=read.get(id);
+ assert(row.active&&row.versionId===version&&row.activeVersionId===version&&!row.isArchived);
+ phase='plan';
+ const previous=JSON.parse(row.nodes);
+ const edges=JSON.parse(row.connections);
+ for(const name of inputs){
+  assert.deepEqual(edges[name].main,[connections[nodes[0].name].main[1]]);
+  edges[name].main[0][0].node=nodes[0].name;
  }
+ Object.assign(edges,connections);
+ const owner=await Container.get(n('./dist/services/ownership.service.js').OwnershipService).getInstanceOwner();
+ const service=Container.get(n('./dist/workflows/workflow.service.js').WorkflowService);
+ const update=Object.assign(new (n('@n8n/db').WorkflowEntity)(),{nodes:[...JSON.parse(row.nodes),...nodes],connections:edges});
+ phase='draft';
+ await service.update(owner,update,id,{source:'cli',publishIfActive:false});
+ phase='confirm';
+ const after=read.get(id);
+ assert(after.active&&after.activeVersionId===version&&after.versionId!==version);
+ const saved=JSON.parse(after.nodes);
+ assert.deepEqual(saved.slice(0,previous.length),previous);
+ assert.equal(saved.length,previous.length+nodes.length);
+ assert.deepEqual(JSON.parse(after.connections),edges);
+ console.log('CATALOG verified draft, existing nodes preserved',previous.length,'added',nodes.length);
  db.close();
- console.log('CATALOG verified active versions',done,'of',ids.length,'in',Date.now()-start,'ms');
 }
-publish().then(()=>command.finally()).catch(async e=>{console.log('CATALOG release stopped',phase,done,e.name,String(e.code||''),String(e.message||'').slice(0,125).replace(/[^a-zA-Z0-9 .:_-]/g,''));if(command)await command.finally(e);process.exit(1)});
+draft().then(()=>command.finally()).catch(async e=>{console.log('CATALOG draft stopped',phase,e.name,String(e.code||''),String(e.message||'').split('\n')[0].slice(0,135).replace(/[^a-zA-Z0-9 .:_-]/g,''));if(command)await command.finally(e);process.exit(1)});
 PUBLISH
 RUN node --check /usr/local/bin/release.cjs
 RUN cat > /usr/local/bin/low-memory.sh <<'SCRIPT'
@@ -234,10 +240,10 @@ if [ -f /home/node/.n8n/database.sqlite ]; then
 fi
 if [ -n "${VN_PACK_0:-}" ] && [ -f /home/node/.n8n/database.sqlite ]; then
   rm -f /tmp/approved-workflow-ids.json
-  su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=250 --max-semi-space-size=2" node --no-warnings /usr/local/bin/catalog.cjs || echo 'CATALOG import halted'
+  su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=292 --max-semi-space-size=2" node --no-warnings /usr/local/bin/catalog.cjs || echo 'CATALOG check halted'
   unset VN_PACK_0 VN_PACK_1 VN_PACK_2 VN_PACK_3 VN_PACK_COUNT
   if [ -f /tmp/approved-workflow-ids.json ] && [ -f /usr/local/bin/release.cjs ]; then
-    su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=300 --max-semi-space-size=2" node --no-warnings /usr/local/bin/release.cjs >/tmp/release.log 2>&1 || echo 'CATALOG publish halted'
+    su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=300 --max-semi-space-size=2" node --no-warnings /usr/local/bin/release.cjs >/tmp/release.log 2>&1 || echo 'CATALOG draft halted'
     grep '^CATALOG' /tmp/release.log | tail -8 || true
     rm -f /tmp/release.log
   fi
