@@ -92,7 +92,7 @@ function audit(){
   }catch{skipped++}
  }
  const pairs=duplicates(sets.logic);
- console.log('VN_AUDIT '+JSON.stringify({count,empty,skipped,active:published,names:duplicates(sets.name),logic:pairs,shape:duplicates(sets.shape),references:pairs.flat().map(id=>[id,refs.get(id)||[]])}));
+ console.log('VN_AUDIT '+JSON.stringify({count,empty,skipped,publishedCount:published.length,catalogPublished:published.filter(p=>p[0].startsWith('VNXonDemand1')).length,active:published.filter(p=>!p[0].startsWith('VNXonDemand1')),names:duplicates(sets.name),logic:pairs,shapeSizes:duplicates(sets.shape).map(x=>x.length),references:pairs.flat().map(id=>[id,refs.get(id)||[]])}));
 }
 try{audit()}finally{db.close()}
 AUDIT
@@ -140,10 +140,9 @@ async function run(){
    const w=all[i<10?i:i+140];
    const [input,expected]=cases[i];
    const data={$json:input};
-   Expression.initializeGlobalContext(data);
-   const v=Expression.resolveWithoutWorkflow(w.nodes[1].parameters.jsonOutput.slice(1),data);
+   const v=new Expression('UTC').resolveSimpleParameterValue(w.nodes[1].parameters.jsonOutput,data);
    const parsed=typeof v==='string'?JSON.parse(v):v;
-   assert(parsed.ok&&parsed.external_actions===false);
+   assert(parsed?.ok&&parsed.external_actions===false);
    for(const [key,value] of Object.entries(expected))assert.equal(JSON.stringify(parsed.result[key]),JSON.stringify(value));
  }
  console.log('CATALOG 18 family expression checks passed');
@@ -167,6 +166,7 @@ async function run(){
     fs.writeFileSync(dir+'/input.json',JSON.stringify(missing),{mode:0o600});
     const result=require('node:child_process').spawnSync('n8n',['import:workflow','--input='+dir+'/input.json'],{timeout:60000,encoding:'utf8',maxBuffer:1500000});
     console.log('CATALOG import status',result.status,'count',missing.length);
+    if(result.status!==0)console.log('CATALOG import diagnostics',result.signal||'',String(result.stderr||result.stdout).split('\n').filter(t=>/error|failed|invalid|cannot/i.test(t)).slice(-2).map(t=>t.slice(0,100)).join(' '));
     assert.equal(result.status,0);
    }finally{fs.rmSync(dir,{recursive:true,force:true})}
  }
