@@ -97,6 +97,95 @@ function audit(){
 try{audit()}finally{db.close()}
 AUDIT
 RUN node --check /usr/local/bin/workflow-audit.cjs
+RUN cat > /usr/local/bin/catalog.cjs <<'INSTALL'
+'use strict';
+const fs=require('node:fs'),crypto=require('node:crypto'),zlib=require('node:zlib'),assert=require('node:assert/strict');
+const {DatabaseSync,backup}=require('node:sqlite');
+const root='/home/node/.n8n/', file=root+'database.sqlite';
+const n=require('node:module').createRequire('/usr/local/lib/node_modules/n8n/package.json');
+let phase='init';
+async function run(){
+ const raw=Buffer.from([0,1,2,3].map(i=>process.env['VN_PACK_'+i]).join(''),'base64');
+ assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),'1ff2607d4850bed4db2aeafdc12fe6274c01e8567a3f6aee5916763d56a91592');
+ const [all,cases]=JSON.parse(zlib.gunzipSync(raw));
+ const count=Number(process.env.VN_PACK_COUNT);
+ assert([18,630].includes(count));
+ const batch=count===18?[...all.slice(0,10),...all.slice(150,158)]:all;
+ const db=new DatabaseSync(file,{readOnly:true});
+ const rows=db.prepare('SELECT id,name,active FROM workflow_entity').all();
+ assert(rows.length>=1);
+ const missing=[];
+ const match=(actual,expected)=>actual.length===2&&actual.every((a,i)=>a.type===expected[i].type&&a.name===expected[i].name&&JSON.stringify(a.parameters)===JSON.stringify(expected[i].parameters)&&!a.disabled);
+ const find=db.prepare('SELECT name,nodes,connections,active FROM workflow_entity WHERE id=?');
+ for(const w of batch){
+   phase='check-'+w.id.slice(-4);
+   const row=find.get(w.id);
+   if(row){
+     assert.equal(row.name,w.name);assert(match(JSON.parse(row.nodes),w.nodes));
+     assert.deepEqual(JSON.parse(row.connections),w.connections);
+   }else{
+     assert(!rows.some(r=>r.name.toLowerCase()===w.name.toLowerCase()));
+     missing.push(w);
+   }
+ }
+ const active=batch.filter(w=>find.get(w.id)?.active).length;
+ console.log('CATALOG preflight',count,'missing',missing.length,'published',active);
+ if(active===count){db.close();return}
+ phase='engine';
+ n('reflect-metadata');n('./dist/config');
+ const {Expression}=n('n8n-workflow');
+ if(Expression.registerLegacyEvaluator)Expression.registerLegacyEvaluator(n('@n8n/tournament').Tournament);
+ for(let i=0;i<18;i++){
+   phase='expression-'+i;
+   const w=all[i<10?i:i+140];
+   const [input,expected]=cases[i];
+   const data={$json:input};
+   Expression.initializeGlobalContext(data);
+   const v=Expression.resolveWithoutWorkflow(w.nodes[1].parameters.jsonOutput.slice(1),data);
+   const parsed=typeof v==='string'?JSON.parse(v):v;
+   assert(parsed.ok&&parsed.external_actions===false);
+   for(const [key,value] of Object.entries(expected))assert.equal(JSON.stringify(parsed.result[key]),JSON.stringify(value));
+ }
+ console.log('CATALOG 18 family expression checks passed');
+ phase='snapshot';
+ const snapshot=root+'pre-catalog-'+count+'.sqlite';
+ if(!fs.existsSync(snapshot)){
+   const stat=fs.statfsSync(root);
+   assert(stat.bavail*stat.bsize>fs.statSync(file).size+48*1024*1024);
+   const tmp=snapshot+'.part';
+   await backup(db,tmp);
+   fs.chmodSync(tmp,0o600);
+   const check=new DatabaseSync(tmp,{readOnly:true});
+   assert.equal(check.prepare('pragma quick_check').get().quick_check,'ok');
+   check.close();fs.renameSync(tmp,snapshot);
+ }
+ db.close();
+ phase='import';
+ if(missing.length){
+   const dir=fs.mkdtempSync('/tmp/wf-');
+   try{
+    fs.writeFileSync(dir+'/input.json',JSON.stringify(missing),{mode:0o600});
+    const result=require('node:child_process').spawnSync('n8n',['import:workflow','--input='+dir+'/input.json'],{timeout:60000,encoding:'utf8',maxBuffer:1500000});
+    console.log('CATALOG import status',result.status,'count',missing.length);
+    assert.equal(result.status,0);
+   }finally{fs.rmSync(dir,{recursive:true,force:true})}
+ }
+ const after=new DatabaseSync(file,{readOnly:true});
+ const stmt=after.prepare('SELECT name,nodes,connections,active FROM workflow_entity WHERE id=?');
+ let ready=0; const ids=[];
+ for(const w of batch){
+   const row=stmt.get(w.id);
+   if(!row||row.name!==w.name||!match(JSON.parse(row.nodes),w.nodes))continue;
+   assert.deepEqual(JSON.parse(row.connections),w.connections);
+   ready++;if(!row.active)ids.push(w.id);
+ }
+ console.log('CATALOG saved and compared',ready,'of',count);
+ after.close();
+ if(ready===count&&ids.length)fs.writeFileSync('/tmp/approved-workflow-ids.json',JSON.stringify(ids),{flag:'wx',mode:0o600});
+}
+run().then(()=>process.exit(0)).catch(e=>{console.log('CATALOG stopped',phase,e.name,String(e.code||''),String(e.message||'').slice(0,95).replace(/[^a-zA-Z0-9 .:_-]/g,''));process.exit(1)});
+INSTALL
+RUN node --check /usr/local/bin/catalog.cjs
 RUN cat > /usr/local/bin/low-memory.sh <<'SCRIPT'
 #!/bin/sh
 set -eu
@@ -104,6 +193,14 @@ if [ "$1" != start ]; then exec /usr/local/bin/vidnexa-entrypoint.sh "$@"; fi
 # Bounded local inventory, only for an existing volume. No background process.
 if [ -f /home/node/.n8n/database.sqlite ]; then
   su-exec node node --no-warnings --max-old-space-size=60 /usr/local/bin/workflow-audit.cjs 2>/dev/null || echo VN_AUDIT_UNAVAILABLE
+fi
+if [ -n "${VN_PACK_0:-}" ] && [ -f /home/node/.n8n/database.sqlite ]; then
+  rm -f /tmp/approved-workflow-ids.json
+  su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=250 --max-semi-space-size=2" node --no-warnings /usr/local/bin/catalog.cjs || echo 'CATALOG import halted'
+  unset VN_PACK_0 VN_PACK_1 VN_PACK_2 VN_PACK_3 VN_PACK_COUNT
+  if [ -f /tmp/approved-workflow-ids.json ] && [ -f /usr/local/bin/release.cjs ]; then
+    su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=300 --max-semi-space-size=2" node --no-warnings /usr/local/bin/release.cjs || echo 'CATALOG publish halted'
+  fi
 fi
 # Skip remote editor catalog and release polling. Keep installed nodes available.
 export N8N_VERIFIED_PACKAGES_ENABLED=false N8N_VERSION_NOTIFICATIONS_ENABLED=false
