@@ -186,6 +186,44 @@ async function run(){
 run().then(()=>process.exit(0)).catch(e=>{console.log('CATALOG stopped',phase,e.name,String(e.code||''),String(e.message||'').slice(0,95).replace(/[^a-zA-Z0-9 .:_-]/g,''));process.exit(1)});
 INSTALL
 RUN node --check /usr/local/bin/catalog.cjs
+RUN cat > /usr/local/bin/release.cjs <<'PUBLISH'
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const n=require('node:module').createRequire('/usr/local/lib/node_modules/n8n/package.json');
+const {DatabaseSync}=require('node:sqlite');
+let phase='load',command,done=0;
+async function publish(){
+ const ids=JSON.parse(fs.readFileSync('/tmp/approved-workflow-ids.json','utf8'));
+ assert(ids.length<=630&&ids.length>0&&new Set(ids).size===ids.length&&ids.every(id=>/^VNXonDemand1[UI][0-9]{3}$/.test(id)));
+ process.argv[2]='publish:workflow';
+ n('reflect-metadata');n('./dist/config');
+ const {Container}=n('@n8n/di');
+ const {PublishWorkflowCommand}=n('./dist/commands/publish/workflow.js');
+ phase='setup';
+ command=Container.get(PublishWorkflowCommand);
+ command.flags={id:ids[0]};
+ await command.init();
+ const db=new DatabaseSync('/home/node/.n8n/database.sqlite',{readOnly:true});
+ const check=db.prepare('SELECT active, activeVersionId, versionId, isArchived FROM workflow_entity WHERE id=?');
+ phase='publish';
+ const start=Date.now();
+ for(const id of ids){
+  const row=check.get(id);
+  assert(!row.active&&!row.activeVersionId&&!row.isArchived&&row.versionId);
+  command.flags={id,versionId:row.versionId};
+  await command.run();
+  const state=check.get(id);
+  assert(state.active&&state.activeVersionId===row.versionId);
+  done++;
+  if(done%100===0)console.log('CATALOG published',done,'elapsed',Date.now()-start);
+  if(Date.now()-start>42000)break;
+ }
+ db.close();
+ console.log('CATALOG verified active versions',done,'of',ids.length,'in',Date.now()-start,'ms');
+}
+publish().then(()=>command.finally()).catch(async e=>{console.log('CATALOG release stopped',phase,done,e.name,String(e.code||''),String(e.message||'').slice(0,125).replace(/[^a-zA-Z0-9 .:_-]/g,''));if(command)await command.finally(e);process.exit(1)});
+PUBLISH
+RUN node --check /usr/local/bin/release.cjs
 RUN cat > /usr/local/bin/low-memory.sh <<'SCRIPT'
 #!/bin/sh
 set -eu
@@ -199,7 +237,9 @@ if [ -n "${VN_PACK_0:-}" ] && [ -f /home/node/.n8n/database.sqlite ]; then
   su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=250 --max-semi-space-size=2" node --no-warnings /usr/local/bin/catalog.cjs || echo 'CATALOG import halted'
   unset VN_PACK_0 VN_PACK_1 VN_PACK_2 VN_PACK_3 VN_PACK_COUNT
   if [ -f /tmp/approved-workflow-ids.json ] && [ -f /usr/local/bin/release.cjs ]; then
-    su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=300 --max-semi-space-size=2" node --no-warnings /usr/local/bin/release.cjs || echo 'CATALOG publish halted'
+    su-exec node env HOME=/home/node NODE_OPTIONS="--max-old-space-size=300 --max-semi-space-size=2" node --no-warnings /usr/local/bin/release.cjs >/tmp/release.log 2>&1 || echo 'CATALOG publish halted'
+    grep '^CATALOG' /tmp/release.log | tail -8 || true
+    rm -f /tmp/release.log
   fi
 fi
 # Skip remote editor catalog and release polling. Keep installed nodes available.
